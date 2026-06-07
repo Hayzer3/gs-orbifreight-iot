@@ -1,0 +1,119 @@
+[
+    {
+        "id": "9bc431ee00aca74b",
+        "type": "tab",
+        "label": "Fluxo 2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "b30649b507392c39",
+        "type": "mqtt in",
+        "z": "9bc431ee00aca74b",
+        "name": "",
+        "topic": "fiap/orbifreight/telemetria",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "ca916e3c76a9092c",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 310,
+        "y": 240,
+        "wires": [
+            [
+                "956dbe781c5ff3df"
+            ]
+        ]
+    },
+    {
+        "id": "956dbe781c5ff3df",
+        "type": "json",
+        "z": "9bc431ee00aca74b",
+        "name": "",
+        "property": "payload.main.temp",
+        "action": "",
+        "pretty": false,
+        "x": 530,
+        "y": 240,
+        "wires": [
+            [
+                "72969a6cb223a83f"
+            ]
+        ]
+    },
+    {
+        "id": "72969a6cb223a83f",
+        "type": "http request",
+        "z": "9bc431ee00aca74b",
+        "name": "",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://localhost:8080/api/iot/leituras",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 720,
+        "y": 240,
+        "wires": [
+            [
+                "12843b77054369d2"
+            ]
+        ]
+    },
+    {
+        "id": "12843b77054369d2",
+        "type": "debug",
+        "z": "9bc431ee00aca74b",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 920,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "ca916e3c76a9092c",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "f64db21019354f1b904f3473c8390e58.s1.eu.hivemq.cloud",
+        "port": "8883",
+        "tls": "",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": "5",
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    }
+]

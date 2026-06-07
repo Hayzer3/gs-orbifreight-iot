@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "author": "Equipe OrbiFreight",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -76.5, "left": 148.2, "attrs": {} },
+    { "type": "wokwi-lcd1602-i2c", "id": "lcd", "top": 80, "left": 150, "attrs": {} },
+    {
+      "type": "wokwi-rgb-led",
+      "id": "rgb",
+      "top": -80,
+      "left": -100,
+      "attrs": { "common": "cathode" }
+    },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 50, "left": -100, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:D15", "green", [] ],
+    [ "lcd:GND", "esp:GND.2", "black", [] ],
+    [ "lcd:VCC", "esp:VIN", "red", [] ],
+    [ "lcd:SDA", "esp:D21", "blue", [] ],
+    [ "lcd:SCL", "esp:D22", "yellow", [] ],
+    [ "rgb:R", "esp:D13", "red", [] ],
+    [ "rgb:G", "esp:D12", "green", [] ],
+    [ "rgb:B", "esp:D14", "blue", [] ],
+    [ "rgb:COM", "esp:GND.1", "black", [] ],
+    [ "buzzer:1", "esp:GND.1", "black", [] ],
+    [ "buzzer:2", "esp:D27", "purple", [] ]
+  ],
+  "dependencies": {}
+}
