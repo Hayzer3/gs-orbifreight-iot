@@ -1,4 +1,5 @@
 #include <WiFi.h>
+#include <WiFiClientSecure.h> 
 #include <PubSubClient.h>
 #include "DHTesp.h"
 #include <LiquidCrystal_I2C.h>
@@ -11,14 +12,19 @@ const int pinoBuzzer = 27;
 
 const char* ssid = "Wokwi-GUEST";
 const char* password = "";
-const char* mqtt_server = "broker.hivemq.com"; // Broker público, ultra rápido e sem SSL
-const int mqtt_port = 1883;
+
+const char* mqtt_server = "f64db21019354f1b904f3473c8390e58.s1.eu.hivemq.cloud"; 
+const int mqtt_port = 8883; 
+const char* mqtt_user = "lucas1234";
+const char* mqtt_pass = "Nocarrot215!";
 const char* topico_telemetria = "fiap/orbifreight/telemetria";
+
+const int CARGA_ID = 10; 
 
 DHTesp dht;
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-WiFiClient espClient;
+WiFiClientSecure espClient;
 PubSubClient client(espClient);
 
 void corLed(int r, int g, int b) {
@@ -29,13 +35,13 @@ void corLed(int r, int g, int b) {
 
 void reconectarMQTT() {
   while (!client.connected()) {
-    Serial.print("Tentando conectar ao MQTT...");
+    Serial.print("Tentando conectar ao MQTT Privado...");
     String clientId = "Caminhao-OrbiFreight-" + String(random(0, 1000));
     
-    if (client.connect(clientId.c_str())) {
-      Serial.println("Conectado ao Broker MQTT!");
+    if (client.connect(clientId.c_str(), mqtt_user, mqtt_pass)) {
+      Serial.println(" Conectado ao Broker MQTT com TLS!");
     } else {
-      Serial.print("Falha, rc=");
+      Serial.print(" Falha, rc=");
       Serial.print(client.state());
       Serial.println(" Tentando de novo em 5s...");
       delay(5000);
@@ -60,6 +66,8 @@ void setup() {
     Serial.print(".");
   }
   Serial.println("\nWiFi conectado!");
+
+  espClient.setInsecure();
 
   dht.setup(pinoDHT, DHTesp::DHT22);
   
@@ -102,13 +110,13 @@ void loop() {
   lcd.setCursor(0, 1);
   lcd.print("Risco: " + nivelRisco);
 
-  String payload = "{\"carga_id\":1,\"temperatura\":" + String(temperatura, 2) + 
+  String payload = "{\"cargaId\":" + String(CARGA_ID) + ",\"temperatura\":" + String(temperatura, 2) + 
                    ",\"umidade\":" + String(umidade, 2) + 
                    ",\"risco\":\"" + nivelRisco + "\"}";
                    
   client.publish(topico_telemetria, payload.c_str());
   
-  Serial.println("--- Mensagem Publicada via MQTT ---");
+  Serial.println("--- Mensagem Publicada Segura ---");
   Serial.println(payload);
 
   delay(5000); 

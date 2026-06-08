@@ -20,11 +20,12 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 310,
-        "y": 240,
+        "x": 330,
+        "y": 320,
         "wires": [
             [
-                "956dbe781c5ff3df"
+                "956dbe781c5ff3df",
+                "12843b77054369d2"
             ]
         ]
     },
@@ -33,14 +34,14 @@
         "type": "json",
         "z": "9bc431ee00aca74b",
         "name": "",
-        "property": "payload.main.temp",
+        "property": "payload",
         "action": "",
         "pretty": false,
         "x": 530,
         "y": 240,
         "wires": [
             [
-                "72969a6cb223a83f"
+                "78aec2a8949988ea"
             ]
         ]
     },
@@ -50,7 +51,7 @@
         "z": "9bc431ee00aca74b",
         "name": "",
         "method": "POST",
-        "ret": "obj",
+        "ret": "txt",
         "paytoqs": "ignore",
         "url": "http://localhost:8080/api/iot/leituras",
         "tls": "",
@@ -60,8 +61,8 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 720,
-        "y": 240,
+        "x": 820,
+        "y": 180,
         "wires": [
             [
                 "12843b77054369d2"
@@ -80,9 +81,29 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 920,
-        "y": 240,
+        "x": 1000,
+        "y": 320,
         "wires": []
+    },
+    {
+        "id": "78aec2a8949988ea",
+        "type": "function",
+        "z": "9bc431ee00aca74b",
+        "name": "function 1",
+        "func": "msg.headers = {\n    \"Content-Type\": \"application/json\"\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 640,
+        "y": 180,
+        "wires": [
+            [
+                "72969a6cb223a83f"
+            ]
+        ]
     },
     {
         "id": "ca916e3c76a9092c",
