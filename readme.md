@@ -43,7 +43,7 @@ As mensagens publicadas no tópico `fiap/orbifreight/telemetria` seguem rigorosa
   "umidade": 40.00,
   "risco": "CRITICO"
 }
-
+```
 ## ⚙️ Configuração do Ambiente
 
 Para replicar o ecossistema de homologação e garantir o tráfego seguro dos dados, siga as diretrizes de configuração abaixo:
