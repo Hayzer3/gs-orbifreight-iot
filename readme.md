@@ -1,19 +1,23 @@
-# 🗺️ OrbiFreight - Módulo IoT & Edge Computing
+# OrbiFreight - Modulo IoT & Edge Computing
 
-Este repositório contém o código-fonte e a documentação do subsistema de IoT da plataforma **OrbiFreight**. O sistema foi projetado para monitorar em tempo real as condições climáticas de cargas refrigeradas sensíveis (como vacinas e laticínios) durante o transporte rodoviário.
+Este repositorio contem o codigo-fonte e a documentacao do subsistema de IoT da plataforma **OrbiFreight**. O sistema foi projetado para monitorar em tempo real as condicoes climaticas de cargas refrigeradas sensiveis, como vacinas e laticinios, durante o transporte rodoviario.
 
-## Inspiração Aeroespacial & Resiliência
-O coração da nossa arquitetura de telemetria foi inspirado nos protocolos de comunicação e sobrevivência das futuras missões espaciais a **Marte**. 
+## Inspiracao Aeroespacial & Resiliencia
 
-Em cenários espaciais, a latência é alta e a queda de conexão é uma certeza. Trouxemos essa realidade para as rodovias brasileiras: em vez de depender de requisições HTTP diretas (que falham e perdem dados quando o caminhão passa por zonas sem sinal 4G), implementamos **Edge Computing (Computação de Borda)**. O caminhão toma decisões locais imediatas e utiliza o protocolo **MQTT** para trafegar pacotes leves de forma assíncrona e altamente resiliente.
+O coracao da arquitetura de telemetria foi inspirado nos protocolos de comunicacao e sobrevivencia das futuras missoes espaciais a **Marte**.
+
+Em cenarios espaciais, a latencia e alta e a queda de conexao e uma certeza. Trouxemos essa realidade para as rodovias brasileiras: em vez de depender de requisicoes HTTP diretas, que falham e perdem dados quando o caminhao passa por zonas sem sinal 4G, implementamos **Edge Computing (Computacao de Borda)**.
+
+Com isso, o caminhao toma decisoes locais imediatas e utiliza o protocolo **MQTT** para trafegar pacotes leves de forma assincrona e altamente resiliente.
 
 ---
 
 ## Arquitetura do Fluxo de Dados
-1. **Coleta e Decisão Local (Borda):** O ESP32 lê os dados do sensor, atualiza o display LCD e gerencia os atuadores (LED RGB e Buzzer).
-2. **Transmissão Blindada (Broker):** Os dados são publicados via **MQTT com criptografia TLS/SSL (Porta 8883)** em um cluster privado no HiveMQ Cloud.
-3. **Integração (Middleware):** O **Node-RED** atua como assinante (*subscriber*) do tópico, consome o payload bruto, transforma em JSON e despacha para o ecossistema backend.
-4. **Persistência (Back-end):** A API **Java Spring Boot** valida as regras de negócio e persiste os dados na base corporativa **Oracle**.
+
+1. **Coleta e Decisao Local (Borda):** o ESP32 le os dados do sensor, atualiza o display LCD e gerencia os atuadores, como LED RGB e buzzer.
+2. **Transmissao Blindada (Broker):** os dados sao publicados via **MQTT com criptografia TLS/SSL**, utilizando a porta `8883`, em um cluster privado no HiveMQ Cloud.
+3. **Integracao (Middleware):** o **Node-RED** atua como assinante (*subscriber*) do topico, consome o payload bruto, transforma em JSON e despacha para o ecossistema backend.
+4. **Persistencia (Back-end):** a API **Java Spring Boot** valida as regras de negocio e persiste os dados na base corporativa **Oracle**.
 
 ---
 
@@ -21,20 +25,36 @@ Em cenários espaciais, a latência é alta e a queda de conexão é uma certeza
 
 O circuito foi montado e simulado na plataforma Wokwi com os seguintes componentes e pinagens:
 
-| Componente | Tipo | Pino ESP32 | Função |
+| Componente | Tipo | Pino ESP32 | Funcao |
 | :--- | :--- | :--- | :--- |
-| **DHT22** | Sensor | `D15` | Leitura de Temperatura e Umidade |
-| **LED RGB (Red)** | Atuador | `D13` | Indicador visual de Risco Crítico |
-| **LED RGB (Green)** | Atuador | `D12` | Indicador visual de Risco Baixo (Seguro) |
+| **DHT22** | Sensor | `D15` | Leitura de temperatura e umidade |
+| **LED RGB (Red)** | Atuador | `D13` | Indicador visual de risco critico |
+| **LED RGB (Green)** | Atuador | `D12` | Indicador visual de risco baixo/seguro |
 | **LED RGB (Blue)** | Atuador | `D14` | Indicador visual auxiliar |
-| **Buzzer Ativo** | Atuador | `D27` | Alarme sonoro de violação térmica |
+| **Buzzer Ativo** | Atuador | `D27` | Alarme sonoro de violacao termica |
 | **Display LCD 16x2** | Display | `I2C (SDA/SCL)` | Feedback em tempo real para o motorista |
 
 ---
 
-##  Estrutura do Payload JSON (Telemetria)
+## Dependencias de Firmware (`libraries.txt`)
 
-As mensagens publicadas no tópico `fiap/orbifreight/telemetria` seguem rigorosamente a tipagem esperada pelos DTOs do ecossistema backend:
+Para que o simulador Wokwi compile o codigo do microcontrolador corretamente e reconheca todas as classes utilizadas, inclua um arquivo chamado `libraries.txt` na raiz do projeto de hardware com a seguinte listagem:
+
+```text
+# Wokwi Library List
+# See https://docs.wokwi.com/guides/libraries
+
+DHT sensor library for ESPx
+LiquidCrystal I2C
+PubSubClient
+DHT sensor library
+```
+
+---
+
+## Estrutura do Payload JSON (Telemetria)
+
+As mensagens publicadas no topico `fiap/orbifreight/telemetria` seguem a tipagem esperada pelos DTOs do ecossistema backend:
 
 ```json
 {
@@ -44,21 +64,55 @@ As mensagens publicadas no tópico `fiap/orbifreight/telemetria` seguem rigorosa
   "risco": "CRITICO"
 }
 ```
-## ⚙️ Configuração do Ambiente
 
-Para replicar o ecossistema de homologação e garantir o tráfego seguro dos dados, siga as diretrizes de configuração abaixo:
+---
+
+## Configuracao do Ambiente
+
+Para replicar o ecossistema de homologacao e garantir o trafego seguro dos dados, siga as diretrizes abaixo.
 
 ### 1. Simulador de Borda (Wokwi)
-* **Criptografia de Camada:** É obrigatório o uso da biblioteca `#include <WiFiClientSecure.h>` para habilitar a pilha de segurança SSL/TLS.
-* **Handshake Otimizado:** Devido às limitações de processamento do ESP32 simulado, utilize o método `espClient.setInsecure();` no `setup()`. Isso permite a criptografia dos pacotes sem a necessidade de carregar uma cadeia rígida de certificados locais.
-* **Autenticação de Hardware:** As variáveis globais `mqtt_user` e `mqtt_pass` devem coincidir rigorosamente com as credenciais de *Credentials Management* geradas no painel do HiveMQ Cloud.
+
+**Criptografia de camada:** e obrigatorio o uso da biblioteca abaixo para habilitar a pilha de seguranca SSL/TLS:
+
+```cpp
+#include <WiFiClientSecure.h>
+```
+
+**Handshake otimizado:** devido as limitacoes de processamento do ESP32 simulado, utilize o metodo abaixo no `setup()`:
+
+```cpp
+espClient.setInsecure();
+```
+
+Esse metodo permite a criptografia dos pacotes sem a necessidade de carregar uma cadeia rigida de certificados locais.
+
+**Autenticacao de hardware:** as variaveis globais `mqtt_user` e `mqtt_pass` devem coincidir rigorosamente com as credenciais geradas em **Credentials Management** no painel do HiveMQ Cloud.
 
 ### 2. Middleware (Node-RED)
-* **Conexão Segura:** O nó de entrada MQTT (*MQTT In*) deve operar obrigatoriamente na porta `8883` com a flag **"Usar TLS"** ativada.
-* **Consistência de Mídia (Java Integration):** Para evitar falhas críticas de payload (`HttpMediaTypeNotSupportedException`) no Spring Boot, insira um nó de função injetando a propriedade de cabeçalho correta antes do nó de requisição HTTP:
+
+**Conexao segura:** o no de entrada MQTT, **MQTT In**, deve operar obrigatoriamente na porta `8883` com a flag **Usar TLS** ativada.
+
+**Consistencia de midia (Java Integration):** para evitar falhas criticas de payload, como `HttpMediaTypeNotSupportedException` no Spring Boot, insira um no de funcao injetando o cabecalho correto antes do no de requisicao HTTP:
 
 ```javascript
 msg.headers = {
-    "Content-Type": "application/json"
+  "Content-Type": "application/json"
 };
+
 return msg;
+```
+
+---
+
+## Resumo Tecnico
+
+| Camada | Tecnologia | Responsabilidade |
+| :--- | :--- | :--- |
+| Borda | ESP32 + DHT22 | Coleta de temperatura e umidade |
+| Comunicacao | MQTT + TLS/SSL | Envio seguro e resiliente da telemetria |
+| Broker | HiveMQ Cloud | Recebimento e distribuicao das mensagens |
+| Middleware | Node-RED | Transformacao e encaminhamento do payload |
+| Backend | Java Spring Boot | Validacao de regras de negocio |
+| Banco de Dados | Oracle | Persistencia dos dados corporativos |
+
